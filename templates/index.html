@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Research Paper Aggregator</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+            background: #fafafa;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .paper-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        button {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔍 Research Paper Aggregator</h1>
+
+    <form method="POST" style="text-align:center; margin-bottom:20px;">
+        <input type="text" name="query" placeholder="Enter keyword" required value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+
+    {% if results %}
+    <h2>Results for "{{ query }}"</h2>
+    {% for paper in results %}
+    <div class="paper-card">
+        <h3>{{ paper.title }}</h3>
+        <p><strong>Authors:</strong> {{ paper.authors }}</p>
+        <p id="abstract{{ loop.index }}">{{ paper.summary }}</p>
+        <button onclick="summarizeAbstract('{{ paper.url }}', 'summary{{ loop.index }}')">Summarize</button>
+        <p id="summary{{ loop.index }}" class="summary-text"></p>
+        <p><strong>Published:</strong> {{ paper.published }} | <strong>Source:</strong> {{ paper.source }}</p>
+        <a href="{{ paper.url }}" target="_blank">🔗 View Paper</a>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <script>
+        async function summarizeAbstract(url, summaryId) {
+            const summaryElement = document.getElementById(summaryId);
+            summaryElement.innerText = "Fetching real abstract... ⏳";
+
+            const response = await fetch("/summarize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url })
+            });
+
+            const data = await response.json();
+            if (data.summary) {
+                summaryElement.innerText = "🔹 " + data.summary;
+            } else {
+                summaryElement.innerText = "⚠️ " + data.error;
+            }
+        }
+
+    </script>
+</body>
+
+</html>

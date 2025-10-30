@@ -1,0 +1,8 @@
+gradio
+feedparser
+requests
+beautifulsoup4
+python-dotenv
+transformers
+torch
+
